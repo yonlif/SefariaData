@@ -2,15 +2,15 @@ download the zip from https://github.com/Sefaria/Sefaria-Export/archive/refs/hea
 
 Sorry for not putting that in git - it's so heavy...
 ```
-Loading Sefaria texts: 100%|███████████████████| 7952/7952 [00:36<00:00, 216.83it/s]
+Loading Sefaria texts: 100%|██████████████████████████| 7952/7952 [00:56<00:00, 139.59it/s]
 Loaded 6175 text samples from Sefaria dataset
 Number of text samples: 6175
 
 Text Content:
-  Total paragraphs: 3221923
-  Total characters: 1,483,191,723
-  Average paragraphs per text: 521.8
-  Average characters per text: 240,193
+  Total paragraphs: 3221426
+  Total characters: 1,398,551,964
+  Average paragraphs per text: 521.7
+  Average characters per text: 226,486
 
 Composition Year Statistics:
   Range: -900.0 - 2016.0

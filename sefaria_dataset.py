@@ -1,4 +1,5 @@
 from pathlib import Path
+from numpy import test
 from torch import le
 from torch.utils.data import Dataset
 import json
@@ -6,7 +7,7 @@ import matplotlib.pyplot as plt
 from tqdm import tqdm
 import re
 from typing import Optional
-
+import re
 
 class SefariaDataset(Dataset):
     def __init__(self, 
@@ -154,13 +155,41 @@ class SefariaDataset(Dataset):
     def _clean_text(self, text):
         """Clean and normalize text content."""
         if not isinstance(text, str):
+            print("Should not be here")
             return ""
+
+        # Warning - trying to remove html tag by regex even though not possible 
+        # I just didn't want to pip install some big library
+
+        # Images that has 'alt' sections are specifically annoying since something like that:
+        # <img alt="bla <b>bla</b>" src="link">
+        # Will mess up the regex. These are quite common as a full scentence and we prefer to maybe
+        # lose some data
+        if text.startswith("<") and text.endswith(">") and "img" in text and "alt" in text:
+            return ""
+
+        # Remove long HTML tags as span and i with some properties inside
+        for t in ["sup", "span", "i", "img", "a"]:
+            text = re.sub(rf'<\s*{t}\b[^>]*>', ' ', text, flags=re.IGNORECASE)
+            text = re.sub(rf'<\s*/\s*{t}\s*>', ' ', text, flags=re.IGNORECASE)
         
+        # Remove any remaining simple HTML tags <...> - max length of 8 for safety
+        # Sometimes there are hebrew comments inside - be careful not to remove them using regex
+        text = re.sub(r'<[A-Za-z0-9\s/\-_=:\"\'\?^>]{,8}>', '', text)
+
+        # Stupied human mistakes (checked by hand - not a regex problem)
+        text = text.replace("</b", " ")
+        text = text.replace("br>", " ")
+        text = text.replace("<br", " ")
+        text = text.replace("sup>", " ")
+
+        # Remaning tags (about 20 over all) - simply removed
+        text = text.replace(">", " ")
+        text = text.replace("<", " ")
+
         # Remove extra whitespace
         text = re.sub(r'\s+', ' ', text.strip())
 
-        # TODO: Remove HTML tags?
-            
         return text
 
     def __len__(self):
